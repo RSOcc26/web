@@ -9,8 +9,8 @@ See the [architecture](https://github.com/RSOcc26/.github/blob/main/docs/archite
 [RSOcc26 organization](https://github.com/RSOcc26) for the other repositories.
 
 > **Status:** sign-in with Keycloak, the user's profile, platform user
-> administration, the company switcher and creating a company. Invitations
-> and application modules are not built yet.
+> administration, the company switcher, creating a company, and managing
+> members with in-app invitations. Application modules are not built yet.
 
 ## Responsibilities
 
@@ -46,9 +46,9 @@ The company switcher changes the *requested* company: the API client sends it
 as `X-Tenant-Id` on every call. The gateway checks membership on every call,
 so switching never grants access by itself. The choice is remembered in the
 browser (`localStorage`); a user without a company is asked to create one.
-A `403` on a call that named a company clears the choice and reloads the
-user's companies, so a removed member falls back to another company or to
-creating one.
+A `403` on a call that named a company reloads the user's companies: a removed
+member falls back to another company or to creating one, while a member who
+only lacks a role (not an admin) stays in the company.
 
 ## How it is served
 

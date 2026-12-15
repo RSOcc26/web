@@ -1,5 +1,6 @@
 import { useI18n } from '../shared/i18n/I18nProvider.jsx';
 import { useShell } from './SignedInShell.jsx';
+import { MyInvitations } from './MyInvitations.jsx';
 
 // Signed-in start page with the user's profile from Identity
 export const HomePage = () => {
@@ -8,6 +9,7 @@ export const HomePage = () => {
   return (
     <>
       <h1>{t('home.welcome', { name: me.displayName })}</h1>
+      <MyInvitations />
       <section className="card" aria-labelledby="profile-title">
         <h2 id="profile-title">{t('home.profile')}</h2>
         <dl className="fields">
