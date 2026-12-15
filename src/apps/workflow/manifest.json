@@ -1,0 +1,9 @@
+{
+  "id": "workflow",
+  "name": { "sl": "Planiranje procesov", "en": "Process planning" },
+  "version": "0.1.0",
+  "entryRoute": "/apps/workflow",
+  "requiredPermissions": ["workflow:read"],
+  "dependencies": { "services": ["service-workflow"] },
+  "icon": "clipboard-list"
+}

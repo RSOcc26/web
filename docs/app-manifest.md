@@ -1,6 +1,8 @@
 # Application manifest
 
-> **Status:** contract defined; not implemented yet.
+> **Status:** manifests in `src/apps/<id>/manifest.json`, listed in `src/apps/index.js`;
+> the home page shows every application. Filtering by the company's enabled
+> applications and the user's permissions comes with service-access.
 
 Every business application in CompanyCentral describes itself with a small
 manifest. The Hub shell uses it to build navigation and routes. The Access
@@ -23,7 +25,7 @@ control.
 | `dependencies` | object | yes | What the module needs to work. See below. |
 | `dependencies.applications` | object[] | no | Other applications that must be enabled for the company: `{ "id": "workflow", "version": "^1.0.0" }`. |
 | `dependencies.services` | string[] | no | Backend services the module calls through the gateway (`service-inventory`). Used for documentation and health display. |
-| `icon` | string | no | Icon name from the shared UI kit. |
+| `icon` | string | no | [Lucide](https://lucide.dev/icons/) icon name, kebab-case (`factory`); it must be listed in `src/shared/components/Icon.jsx`. |
 
 Machine-readable schema: [app-manifest.schema.json](app-manifest.schema.json) (JSON Schema 2020-12).
 

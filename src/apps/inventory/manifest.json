@@ -1,0 +1,9 @@
+{
+  "id": "inventory",
+  "name": { "sl": "Zaloge", "en": "Inventory" },
+  "version": "0.1.0",
+  "entryRoute": "/apps/inventory",
+  "requiredPermissions": ["inventory:read"],
+  "dependencies": { "services": ["service-inventory"] },
+  "icon": "boxes"
+}
