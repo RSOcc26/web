@@ -8,6 +8,7 @@ import { Link, matchPath, useLocation } from './router.jsx';
 import { HomePage } from './HomePage.jsx';
 import { CompanySwitch } from './CompanySwitch.jsx';
 import { CreateCompanyPage } from './CreateCompanyPage.jsx';
+import { MembersPage } from './company/MembersPage.jsx';
 import { UsersPage } from './admin/UsersPage.jsx';
 import { UserPage } from './admin/UserPage.jsx';
 
@@ -104,11 +105,9 @@ export const SignedInShell = () => {
     storeCompany(id);
   }, []);
 
-  // Not (or no longer) a member: forget the choice and refresh the list
-  onTenantForbidden.current = () => {
-    selectCompany(null);
-    loadCompanies();
-  };
+  // A 403 may also be a missing role (not an admin), so only refresh the list: a
+  // company the user left drops out of it, and the selection falls back below
+  onTenantForbidden.current = () => loadCompanies();
 
   const company = companies.data.find((c) => c.id === selectedId) ?? companies.data[0] ?? null;
   tenantId.current = company?.id ?? null;
@@ -139,6 +138,7 @@ export const SignedInShell = () => {
   else if (companies.status === 'error') page = retry('company.loadError', () => loadCompanies());
   else if (!company) page = <CreateCompanyPage first />;
   else if (matchPath('/companies/new', pathname)) page = <CreateCompanyPage />;
+  else if (matchPath('/company/members', pathname)) page = <MembersPage />;
   else page = <HomePage />;
 
   return (
@@ -147,6 +147,11 @@ export const SignedInShell = () => {
         <header className="topbar">
           <nav className="topbar__nav" aria-label={t('nav.main')}>
             <Link to="/" className="brand">{t('app.name')}</Link>
+            {company && (
+              <Link to="/company/members" className="topbar__link" aria-current={pathname === '/company/members' ? 'page' : undefined}>
+                {t('nav.members')}
+              </Link>
+            )}
             {admin && (
               <Link to="/admin/users" className="topbar__link" aria-current={pathname.startsWith('/admin/users') ? 'page' : undefined}>
                 {t('nav.users')}
