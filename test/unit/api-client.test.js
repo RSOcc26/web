@@ -67,3 +67,27 @@ test('throws ApiError when the error body is not JSON', async () => {
   expect(err.status).toBe(502);
   expect(err.problem).toBeUndefined();
 });
+
+test('sends the selected company as X-Tenant-Id, unless the call opts out', async () => {
+  const fetchImpl = vi.fn(async () => Response.json({}));
+  const api = createApiClient({ basePath: '/api', getAccessToken: async () => 'tok', getTenantId: () => 'c1', fetchImpl });
+  await api('/inventory/v1/stock');
+  await api('/identity/v1/me/companies', { tenant: false });
+  expect(fetchImpl.mock.calls[0][1].headers['x-tenant-id']).toBe('c1');
+  expect(fetchImpl.mock.calls[1][1].headers['x-tenant-id']).toBeUndefined();
+});
+
+test('a 403 reports a lost membership only when the call named a company', async () => {
+  const onTenantForbidden = vi.fn();
+  let tenant = 'c1';
+  const api = createApiClient({
+    basePath: '/api', getAccessToken: async () => 'tok', getTenantId: () => tenant, onTenantForbidden,
+    fetchImpl: async () => new Response(null, { status: 403 }),
+  });
+  await expect(api('/inventory/v1/stock')).rejects.toMatchObject({ status: 403 });
+  expect(onTenantForbidden).toHaveBeenCalledOnce();
+  await expect(api('/identity/v1/me/companies', { tenant: false })).rejects.toMatchObject({ status: 403 });
+  tenant = null;
+  await expect(api('/inventory/v1/stock')).rejects.toMatchObject({ status: 403 });
+  expect(onTenantForbidden).toHaveBeenCalledOnce();
+});
