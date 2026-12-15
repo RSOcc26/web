@@ -8,9 +8,9 @@ the *Cloud Computing Services* course (RSO 2026/27, FRI UL).
 See the [architecture](https://github.com/RSOcc26/.github/blob/main/docs/architecture.md) and the
 [RSOcc26 organization](https://github.com/RSOcc26) for the other repositories.
 
-> **Status:** first slice: sign-in with Keycloak and a signed-in page showing
-> the user's profile from `service-identity`. Company switcher and
-> application modules are not built yet.
+> **Status:** sign-in with Keycloak, the user's profile, platform user
+> administration, the company switcher and creating a company. Invitations
+> and application modules are not built yet.
 
 ## Responsibilities
 
@@ -42,8 +42,13 @@ and the user has its required permissions. Both come from the Access service
 through the gateway. Hiding is for convenience only; the services enforce
 access.
 
-The company switcher changes the *requested* company. The gateway checks
-membership on every call, so switching never grants access by itself.
+The company switcher changes the *requested* company: the API client sends it
+as `X-Tenant-Id` on every call. The gateway checks membership on every call,
+so switching never grants access by itself. The choice is remembered in the
+browser (`localStorage`); a user without a company is asked to create one.
+A `403` on a call that named a company clears the choice and reloads the
+user's companies, so a removed member falls back to another company or to
+creating one.
 
 ## How it is served
 

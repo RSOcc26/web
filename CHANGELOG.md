@@ -9,6 +9,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Initial repository scaffold.
+- Company switcher in the header (remembered per browser), a "Create your
+  company" page for users without a company and "New company" in the
+  switcher; the API client sends the selected company as `X-Tenant-Id`, and a
+  `403` on such a call clears the choice and reloads the companies.
 - Sign-in with Keycloak (authorization code flow with PKCE, `oidc-client-ts`),
   sign-out, and token renewal with the refresh token.
 - Signed-out users go straight to the CompanyCentral sign-in page (Keycloak

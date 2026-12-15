@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { config } from '../shared/config.js';
 import { createApiClient } from '../shared/api/client.js';
 import { useI18n } from '../shared/i18n/I18nProvider.jsx';
@@ -6,6 +6,8 @@ import { useAuth } from './auth/AuthProvider.jsx';
 import { LocaleSwitch } from './LocaleSwitch.jsx';
 import { Link, matchPath, useLocation } from './router.jsx';
 import { HomePage } from './HomePage.jsx';
+import { CompanySwitch } from './CompanySwitch.jsx';
+import { CreateCompanyPage } from './CreateCompanyPage.jsx';
 import { UsersPage } from './admin/UsersPage.jsx';
 import { UserPage } from './admin/UserPage.jsx';
 
@@ -13,6 +15,24 @@ const ShellContext = createContext(null);
 export const useShell = () => useContext(ShellContext);
 
 const isAdmin = (me) => me?.platformRoles?.includes('platform-admin');
+
+// The selected company is a per-browser convenience; storage may be unavailable
+const COMPANY_KEY = 'cc.company';
+const storedCompany = () => {
+  try {
+    return localStorage.getItem(COMPANY_KEY);
+  } catch {
+    return null;
+  }
+};
+const storeCompany = (id) => {
+  try {
+    if (id) localStorage.setItem(COMPANY_KEY, id);
+    else localStorage.removeItem(COMPANY_KEY);
+  } catch {
+    // Not remembered; the choice still applies for this page load
+  }
+};
 
 // Shown when the backend no longer accepts the session (expired, revoked or a
 // deleted account). Signing in again goes through a full logout first, so the
@@ -40,10 +60,17 @@ export const SignedInShell = () => {
   const { signOut, getAccessToken } = useAuth();
   const { pathname } = useLocation();
   const [sessionEnded, setSessionEnded] = useState(false);
+  const [companies, setCompanies] = useState({ status: 'loading', data: [] });
+  const [selectedId, setSelectedId] = useState(storedCompany);
+  // Read at call time, so the memoized client always sends the current company
+  const tenantId = useRef(null);
+  const onTenantForbidden = useRef(() => {});
   const api = useMemo(() => createApiClient({
     basePath: config.apiBasePath,
     getAccessToken,
+    getTenantId: () => tenantId.current,
     onUnauthorized: () => setSessionEnded(true),
+    onTenantForbidden: () => onTenantForbidden.current(),
   }), [getAccessToken]);
   const [me, setMe] = useState({ status: 'loading', data: null });
 
@@ -52,7 +79,7 @@ export const SignedInShell = () => {
   const loadMe = useCallback(async ({ background = false } = {}) => {
     if (!background) setMe({ status: 'loading', data: null });
     try {
-      setMe({ status: 'ok', data: await api('/identity/v1/me') });
+      setMe({ status: 'ok', data: await api('/identity/v1/me', { tenant: false }) });
     } catch (err) {
       if (!background && err.status !== 401) setMe({ status: 'error', data: null });
     }
@@ -60,25 +87,58 @@ export const SignedInShell = () => {
 
   useEffect(() => { loadMe(); }, [loadMe]);
 
+  const loadCompanies = useCallback(async () => {
+    try {
+      setCompanies({ status: 'ok', data: await api('/identity/v1/me/companies', { tenant: false }) });
+    } catch (err) {
+      // A failed reload keeps the list already shown
+      if (err.status !== 401) setCompanies((c) => (c.status === 'ok' ? c : { status: 'error', data: [] }));
+    }
+  }, [api]);
+
+  // After /me, which creates the account that /me/companies needs
+  useEffect(() => { if (me.status === 'ok') loadCompanies(); }, [me.status, loadCompanies]);
+
+  const selectCompany = useCallback((id) => {
+    setSelectedId(id);
+    storeCompany(id);
+  }, []);
+
+  // Not (or no longer) a member: forget the choice and refresh the list
+  onTenantForbidden.current = () => {
+    selectCompany(null);
+    loadCompanies();
+  };
+
+  const company = companies.data.find((c) => c.id === selectedId) ?? companies.data[0] ?? null;
+  tenantId.current = company?.id ?? null;
+
   const reloadMe = useCallback(() => loadMe({ background: true }), [loadMe]);
-  const shell = useMemo(() => ({ api, me: me.data, reloadMe }), [api, me.data, reloadMe]);
+  const shell = useMemo(() => ({
+    api, me: me.data, reloadMe, companies: companies.data, company, selectCompany, reloadCompanies: loadCompanies,
+  }), [api, me.data, reloadMe, companies.data, company, selectCompany, loadCompanies]);
   if (sessionEnded) return <SessionEnded />;
 
   const admin = isAdmin(me.data);
   const userParams = matchPath('/admin/users/:id', pathname);
 
+  const retry = (message, onClick) => (
+    <div className="alert" role="alert">
+      <p>{t(message)}</p>
+      <button type="button" className="button" onClick={onClick}>{t('home.retry')}</button>
+    </div>
+  );
+
   let page;
   if (me.status === 'loading') page = <p className="muted" role="status">{t('home.loading')}</p>;
-  else if (me.status === 'error') {
-    page = (
-      <div className="alert" role="alert">
-        <p>{t('home.error')}</p>
-        <button type="button" className="button" onClick={() => loadMe()}>{t('home.retry')}</button>
-      </div>
-    );
-  } else if (pathname.startsWith('/admin') && !admin) page = <p className="alert" role="alert">{t('admin.forbidden')}</p>;
+  else if (me.status === 'error') page = retry('home.error', () => loadMe());
+  else if (pathname.startsWith('/admin') && !admin) page = <p className="alert" role="alert">{t('admin.forbidden')}</p>;
   else if (matchPath('/admin/users', pathname)) page = <UsersPage />;
   else if (userParams) page = <UserPage key={userParams.id} id={userParams.id} />;
+  else if (companies.status === 'loading') page = <p className="muted" role="status">{t('home.loading')}</p>;
+  else if (companies.status === 'error') page = retry('company.loadError', () => loadCompanies());
+  else if (!company) page = <CreateCompanyPage first />;
+  else if (matchPath('/companies/new', pathname)) page = <CreateCompanyPage />;
   else page = <HomePage />;
 
   return (
@@ -94,11 +154,13 @@ export const SignedInShell = () => {
             )}
           </nav>
           <div className="topbar__actions">
+            <CompanySwitch />
             <LocaleSwitch />
             <button type="button" className="button" onClick={() => signOut()}>{t('nav.signOut')}</button>
           </div>
         </header>
-        <main className="content">{page}</main>
+        {/* Remounts the page on a company switch, so nothing from the previous company stays on screen */}
+        <main className="content" key={company?.id}>{page}</main>
       </div>
     </ShellContext.Provider>
   );
