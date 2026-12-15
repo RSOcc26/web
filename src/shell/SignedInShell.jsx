@@ -11,6 +11,8 @@ import { CreateCompanyPage } from './CreateCompanyPage.jsx';
 import { MembersPage } from './company/MembersPage.jsx';
 import { UsersPage } from './admin/UsersPage.jsx';
 import { UserPage } from './admin/UserPage.jsx';
+import { AppPage } from './AppPage.jsx';
+import { appAt } from '../apps/index.js';
 
 const ShellContext = createContext(null);
 export const useShell = () => useContext(ShellContext);
@@ -120,6 +122,7 @@ export const SignedInShell = () => {
 
   const admin = isAdmin(me.data);
   const userParams = matchPath('/admin/users/:id', pathname);
+  const app = appAt(pathname);
 
   const retry = (message, onClick) => (
     <div className="alert" role="alert">
@@ -139,6 +142,7 @@ export const SignedInShell = () => {
   else if (!company) page = <CreateCompanyPage first />;
   else if (matchPath('/companies/new', pathname)) page = <CreateCompanyPage />;
   else if (matchPath('/company/members', pathname)) page = <MembersPage />;
+  else if (app) page = <AppPage app={app} />;
   else page = <HomePage />;
 
   return (

@@ -1,0 +1,12 @@
+{
+  "id": "production",
+  "name": { "sl": "Proizvodnja", "en": "Production" },
+  "version": "0.1.0",
+  "entryRoute": "/apps/production",
+  "requiredPermissions": ["production:read"],
+  "dependencies": {
+    "applications": [{ "id": "workflow", "version": "^0.1.0" }],
+    "services": ["service-production", "service-inventory"]
+  },
+  "icon": "factory"
+}
