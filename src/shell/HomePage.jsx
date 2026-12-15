@@ -5,10 +5,10 @@ import { Link } from './router.jsx';
 import { APPS } from '../apps/index.js';
 import { Icon } from '../shared/components/Icon.jsx';
 
-// Signed-in start page: the company's applications and the user's profile
+// Signed-in start page: the company's applications
 export const HomePage = () => {
   const { t, locale } = useI18n();
-  const { me, company } = useShell();
+  const { me } = useShell();
   return (
     <>
       <h1>{t('home.welcome', { name: me.displayName })}</h1>
@@ -26,17 +26,6 @@ export const HomePage = () => {
             </li>
           ))}
         </ul>
-      </section>
-      <section className="card" aria-labelledby="profile-title">
-        <h2 id="profile-title">{t('home.profile')}</h2>
-        <dl className="fields">
-          <dt>{t('home.company')}</dt>
-          <dd>{company.name}</dd>
-          <dt>{t('home.email')}</dt>
-          <dd>{me.email}</dd>
-          <dt>{t('home.locale')}</dt>
-          <dd>{t(`locale.label.${me.locale}`)}</dd>
-        </dl>
       </section>
     </>
   );

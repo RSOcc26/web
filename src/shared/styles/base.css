@@ -106,10 +106,18 @@ p { margin: 0 0 1rem; }
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
+  flex-wrap: wrap;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
-.topbar__actions { display: flex; gap: 0.5rem; }
+.topbar__actions { display: flex; align-items: center; gap: 0.5rem; }
+/* Fixed width: a select is as wide as its longest option, which differs per language */
+.topbar__actions .input { width: 13rem; text-overflow: ellipsis; }
+.locale-switch { display: inline-flex; align-items: center; gap: 0.35rem; }
+.avatar { display: inline-flex; flex: none; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.avatar:hover, .avatar[aria-current="page"] { border-color: var(--primary); }
+.avatar:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .content { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
 .content h1 { margin-bottom: 1.5rem; }
 
