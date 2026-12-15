@@ -12,7 +12,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Company switcher in the header (remembered per browser), a "Create your
   company" page for users without a company and "New company" in the
   switcher; the API client sends the selected company as `X-Tenant-Id`, and a
-  `403` on such a call clears the choice and reloads the companies.
+  `403` on such a call reloads the companies (a removed member falls back to
+  another company; a member without the admin role keeps theirs).
+- Members page (`/company/members`): members with role; admins change roles,
+  remove members, invite existing users by email and revoke pending
+  invitations; anyone can leave. Invitations to the signed-in user are shown
+  on the start and "Create your company" pages and can be accepted (switches
+  to that company) or declined.
 - Sign-in with Keycloak (authorization code flow with PKCE, `oidc-client-ts`),
   sign-out, and token renewal with the refresh token.
 - Signed-out users go straight to the CompanyCentral sign-in page (Keycloak
