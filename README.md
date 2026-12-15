@@ -10,7 +10,8 @@ See the [architecture](https://github.com/RSOcc26/.github/blob/main/docs/archite
 
 > **Status:** sign-in with Keycloak, the user's profile, platform user
 > administration, the company switcher, creating a company, and managing
-> members with in-app invitations. Application modules are not built yet.
+> members with in-app invitations. The home page shows a tile per application
+> (from its manifest); the application modules themselves are not built yet.
 
 ## Responsibilities
 

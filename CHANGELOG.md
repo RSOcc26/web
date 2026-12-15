@@ -9,6 +9,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Initial repository scaffold.
+- Manifests for Process planning, Inventory and Production; the home page
+  shows a tile per application, each opening its route under `/apps/<id>`.
+- Icons from [Lucide](https://lucide.dev) (`lucide-react`) through the shared
+  `Icon` component; manifests name their icon.
 - Company switcher in the header (remembered per browser), a "Create your
   company" page for users without a company and "New company" in the
   switcher; the API client sends the selected company as `X-Tenant-Id`, and a
